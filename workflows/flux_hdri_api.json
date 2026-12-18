@@ -1,0 +1,306 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load FLUX.2 Klein 4B"
+    },
+    "inputs": {
+      "unet_name": "flux-2-klein-4b-fp8.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load Qwen3 text encoder"
+    },
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "flux2"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load FLUX.2 VAE"
+    },
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "VFXHdri_Prompt",
+    "_meta": {
+      "title": "HDRI prompt"
+    },
+    "inputs": {
+      "scene": "empty desert road at golden hour, low sun, clear sky",
+      "style": "photographic hdri",
+      "extra": ""
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Encode prompt"
+    },
+    "inputs": {
+      "text": [
+        "4",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Empty negative"
+    },
+    "inputs": {
+      "conditioning": [
+        "5",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "Flux2Scheduler",
+    "_meta": {
+      "title": "Schedule (4 steps, distilled)"
+    },
+    "inputs": {
+      "steps": 4,
+      "width": 2048,
+      "height": 1024
+    }
+  },
+  "10": {
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "Sampler"
+    },
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "11": {
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "Seed"
+    },
+    "inputs": {
+      "noise_seed": 7
+    }
+  },
+  "12": {
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": {
+      "title": "Empty 2:1 latent"
+    },
+    "inputs": {
+      "width": 2048,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "7": {
+    "class_type": "VFXHdri_Seamless360Model",
+    "_meta": {
+      "title": "Seamless 360 model"
+    },
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "mode": "blend",
+      "seed": 0
+    }
+  },
+  "20": {
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "Guider"
+    },
+    "inputs": {
+      "model": [
+        "7",
+        0
+      ],
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "cfg": 1.0
+    }
+  },
+  "21": {
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "Sample"
+    },
+    "inputs": {
+      "noise": [
+        "11",
+        0
+      ],
+      "guider": [
+        "20",
+        0
+      ],
+      "sampler": [
+        "10",
+        0
+      ],
+      "sigmas": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "12",
+        0
+      ]
+    }
+  },
+  "30": {
+    "class_type": "VFXHdri_Seamless360Decode",
+    "_meta": {
+      "title": "Seamless 360 VAE decode"
+    },
+    "inputs": {
+      "samples": [
+        "21",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "pad": 4
+    }
+  },
+  "35": {
+    "class_type": "VFXHdri_LevelHorizon",
+    "_meta": {
+      "title": "Level horizon"
+    },
+    "inputs": {
+      "image": [
+        "30",
+        0
+      ],
+      "mode": "auto",
+      "horizon_elevation": 0.0
+    }
+  },
+  "31": {
+    "class_type": "VFXHdri_PoleFix",
+    "_meta": {
+      "title": "Pole fix"
+    },
+    "inputs": {
+      "image": [
+        "35",
+        0
+      ],
+      "softness": 1.5,
+      "enable": true
+    }
+  },
+  "32": {
+    "class_type": "VFXHdri_LdrToHdr",
+    "_meta": {
+      "title": "LDR to HDR + sun"
+    },
+    "inputs": {
+      "image": [
+        "31",
+        0
+      ],
+      "sun_mode": "auto",
+      "sun_ratio": 6.0,
+      "sun_radius": 1.0,
+      "sun_azimuth": 0.0,
+      "sun_elevation": 35.0,
+      "highlight_ev": 3.0,
+      "threshold": 0.8,
+      "exposure_ev": 0.0
+    }
+  },
+  "33": {
+    "class_type": "VFXHdri_Preview",
+    "_meta": {
+      "title": "Chrome / grey ball preview"
+    },
+    "inputs": {
+      "hdri": [
+        "32",
+        0
+      ],
+      "width": 1024
+    }
+  },
+  "34": {
+    "class_type": "VFXHdri_Export",
+    "_meta": {
+      "title": "Export EXR + Karma dome"
+    },
+    "inputs": {
+      "hdri": [
+        "32",
+        0
+      ],
+      "name": "desert_road",
+      "subfolder": "hdri",
+      "lookdev_scene": true,
+      "dome_rotate_y": 0.0
+    }
+  },
+  "40": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save panorama (LDR)"
+    },
+    "inputs": {
+      "images": [
+        "31",
+        0
+      ],
+      "filename_prefix": "hdrigen/desert_road_ldr"
+    }
+  },
+  "41": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save back seam check"
+    },
+    "inputs": {
+      "images": [
+        "31",
+        1
+      ],
+      "filename_prefix": "hdrigen/desert_road_offset"
+    }
+  },
+  "42": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save preview panel"
+    },
+    "inputs": {
+      "images": [
+        "33",
+        0
+      ],
+      "filename_prefix": "hdrigen/desert_road_panel"
+    }
+  }
+}
