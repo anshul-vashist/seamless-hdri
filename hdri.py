@@ -236,7 +236,9 @@ def detect_sun(ldr, min_peak=0.8, min_aureole=0.15, min_score=0.01, work_width=1
     cand = torch.nonzero((Lb >= mx - 1e-12) & (Lb >= min_peak) & (el_r[:, None] > math.radians(-3.0)))
     if cand.numel() == 0:
         return None
-    cand = cand[Lb[cand[:, 0], cand[:, 1]].argsort(descending=True)[:40]]
+    # brightest first; 5-deg suppression below keeps one candidate per bright
+    # patch (a clipped cloud is a plateau: every pixel of it is a local max)
+    cand = cand[Lb[cand[:, 0], cand[:, 1]].argsort(descending=True)]
     D = directions(H, W)
     Dn = D.numpy()
     dw = solid_angle(H, W).numpy().repeat(W, 1)
@@ -247,6 +249,8 @@ def detect_sun(ldr, min_peak=0.8, min_aureole=0.15, min_score=0.01, work_width=1
         d0 = D[i, j]
         if any(float((d0 * t).sum()) > math.cos(math.radians(5.0)) for t in seen):
             continue
+        if len(seen) >= 40:
+            break
         seen.append(d0)
         v = float(Lb[i, j])
         ang = (D @ d0).clamp(-1, 1).acos().numpy()

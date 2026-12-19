@@ -172,6 +172,14 @@ img = sky(256, sun=(40.0, 25.0, 2.0), snow=(-100.0, 12.0, 4.0))
 s = hdri.detect_sun(img)
 ok = s is not None and abs(s["azimuth"] - 40) < 1.5 and abs(s["elevation"] - 25) < 1.5
 check("sun found, clipped snow patch ignored", ok, f"{s and (s['azimuth'], s['elevation'], s['score'])} (true 40, 25)")
+clouds = sky(256, sun=(-60.0, 25.0, 1.5))
+for k in range(12):        # clipped cloud plateaus: hundreds of tied 'local maxima', all as bright as the sun
+    clouds = torch.where((hdri.sun_disc_weight(256, 512, 40.0 + 12.0 * k, 20.0 + (k % 3) * 8.0, 4.0) > 0.5)[..., None],
+                         torch.ones_like(clouds), clouds)
+s2 = hdri.detect_sun(clouds)
+check("sun still a candidate when clipped clouds fill the brightness ranking",
+      s2 is not None and abs(s2["azimuth"] + 60) < 2 and abs(s2["elevation"] - 25) < 2,
+      f"{s2 and (s2['azimuth'], s2['elevation'])} (true -60, 25)")
 check("snow alone is not a sun", hdri.detect_sun(sky(256, snow=(-100.0, 12.0, 4.0))) is None)
 check("no sun in an overcast sky", hdri.detect_sun(sky(256) * 0.85 + 0.1) is None)
 

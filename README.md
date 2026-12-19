@@ -99,7 +99,11 @@ Otherwise the image is treated as sunless.
   for lookdev and previs, but it isn't a substitute for an on-set HDRI in final
   light matching.
 - **Sun detector calibration.** It's calibrated on a handful of images. Low suns
-  with clipped glow read about 1.5° high. Use `sun_mode = manual` to override.
+  with clipped glow read about 1.5° high. **Known failure:** with a low, setting
+  sun that brightens the whole horizon, a white cloud in clear blue sky can
+  out-score the sun (seen on a "rolling hills, late afternoon" panorama: a cloud
+  at az 87° was chosen over the sun at az −96°, el 4°). Always check the red
+  ring in the preview, and use `sun_mode = manual` to override.
 - **Azimuth not render-checked.** Karma can't render headless on this machine, so
   the image-centre-faces-−Z convention is checked structurally, not in a render.
   Check one render and set `dome_rotate_y` if needed.
